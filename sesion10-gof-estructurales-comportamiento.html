@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sesión 10 — Patrones GoF Estructurales y de Comportamiento · EGEL Plus</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0c10;--card:#12151e;--card2:#181c28;--border:#1e2436;--text:#c8cdd8;--text2:#7c8494;--white:#e8ecf4;--green:#22c55e;--green2:#15803d;--greenBg:rgba(34,197,94,.08);--red:#ef4444;--red2:#b91c1c;--redBg:rgba(239,68,68,.08);--blue:#3b82f6;--amber:#f59e0b;--amberBg:rgba(245,158,11,.08);--purple:#a78bfa;--cyan:#06b6d4;--orange:#f97316;--teal:#14b8a6}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.7;min-height:100vh}
+::selection{background:var(--teal);color:#fff}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#2a3040;border-radius:3px}
+.shell{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.hdr{background:linear-gradient(135deg,#111422,#141e2e 50%,#121a2a);border:1px solid var(--border);border-radius:16px;padding:28px 24px;margin-bottom:20px;position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(20,184,166,.07),transparent 70%);pointer-events:none}
+.hdr .tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2.5px;color:var(--text2);margin-bottom:6px;text-transform:uppercase}
+.hdr h1{font-size:21px;font-weight:700;color:var(--white);margin-bottom:4px}
+.hdr p{font-size:13px;color:var(--text2)}
+.tabs{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+.tab:hover:not(.active){border-color:#3b4a6a;color:var(--white)}
+.section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:12px;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section h2{font-size:17px;font-weight:700;color:var(--white);margin-bottom:12px}
+.section h3{font-size:14px;font-weight:600;color:var(--teal);margin:14px 0 6px}
+.section p,.section li{font-size:13.5px;line-height:1.75;color:var(--text)}
+.section ul{padding-left:18px;margin:6px 0}.section li{margin-bottom:4px}
+.section strong{color:var(--white);font-weight:600}
+.ref{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--text2);margin-top:10px;font-style:italic}
+.tip{background:var(--amberBg);border:1px solid rgba(245,158,11,.12);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:12.5px}
+.tip strong{color:var(--amber)}
+.ex{background:rgba(20,184,166,.06);border:1px solid rgba(20,184,166,.12);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:12.5px}
+.ex strong{color:var(--teal)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.vs>div{background:var(--card2);border-radius:8px;padding:10px 12px;font-size:12.5px;border:1px solid var(--border)}
+.vs h4{font-size:12px;font-weight:600;margin-bottom:4px}
+@media(max-width:600px){.vs{grid-template-columns:1fr}}
+.pbar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;gap:14px}
+.pbar .track{flex:1;height:6px;background:#1a1f2e;border-radius:3px;overflow:hidden}
+.pbar .fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:3px;transition:width .4s ease}
+.pbar .label{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);white-space:nowrap}
+.qcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:14px;animation:fadeUp .35s ease both}
+.qnum{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--teal);margin-bottom:8px}
+.qtxt{font-size:15px;color:var(--white);font-weight:500;line-height:1.7;margin-bottom:6px;white-space:pre-line}
+.opts{display:grid;gap:8px}
+.opt{background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;font-size:14px;color:var(--text);cursor:pointer;transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif;line-height:1.6;display:flex;align-items:flex-start;gap:10px}
+.opt:hover:not(.locked){border-color:#3b4a6a;background:#1a1f30}
+.opt .letter{font-family:'DM Mono',monospace;font-weight:600;font-size:13px;color:var(--text2);min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:rgba(255,255,255,.04);flex-shrink:0;margin-top:1px}
+.opt.correct{border-color:var(--green2);background:var(--greenBg)}.opt.correct .letter{background:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red2);background:var(--redBg)}.opt.wrong .letter{background:var(--red);color:#fff}
+.opt.locked{cursor:default;opacity:.7}.opt.correct.locked{opacity:1}.opt.dimmed{opacity:.45}
+.fb{margin-top:14px;padding:16px;border-radius:10px;animation:fadeUp .3s ease both;font-size:13.5px;line-height:1.75}
+.fb.ok{background:var(--greenBg);border:1px solid rgba(34,197,94,.15)}.fb.ok .fb-tag{color:var(--green)}
+.fb.no{background:var(--redBg);border:1px solid rgba(239,68,68,.15)}.fb.no .fb-tag{color:var(--red)}
+.fb-tag{font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;font-family:'DM Mono',monospace}
+.fb-text{color:var(--text)}.fb-ref{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);margin-top:8px}
+.fb-trap{margin-top:10px;padding:10px 12px;background:var(--amberBg);border:1px solid rgba(245,158,11,.12);border-radius:8px}
+.fb-trap .trap-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--amber);font-weight:600;margin-bottom:4px}
+.fb-trap p{font-size:12.5px;color:var(--text);line-height:1.6}
+.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:9px;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:#0d9488}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}.btn-ghost:hover{border-color:#3b4a6a;color:var(--white)}
+.results{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;animation:fadeUp .4s ease both}
+.results h2{font-size:20px;color:var(--white);margin-bottom:16px}
+.score-big{font-family:'DM Mono',monospace;font-size:48px;font-weight:700;margin-bottom:4px}
+.score-ok{color:var(--green)}.score-mid{color:var(--amber)}.score-bad{color:var(--red)}
+.modes{display:grid;gap:10px;margin-top:16px}
+.mode-btn{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:18px 20px;cursor:pointer;transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif}
+.mode-btn:hover{border-color:var(--teal);background:#131828}
+.mode-btn h3{font-size:15px;color:var(--white);margin-bottom:3px}.mode-btn p{font-size:12px;color:var(--text2)}
+.review-item{padding:12px 16px;background:var(--card2);border-radius:8px;margin-bottom:8px;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+<script>
+const theory=[
+{id:"intro-estruct",title:"Patrones Estructurales: Visión general",icon:"🧱",html:`
+<p>Los patrones <strong>estructurales</strong> se ocupan de cómo se <strong>componen y organizan</strong> clases y objetos para formar estructuras más grandes y flexibles. Su objetivo principal: lograr nuevas funcionalidades combinando objetos existentes sin modificar sus clases.</p>
+<h3>Los 7 estructurales del GoF</h3>
+<ul>
+<li><strong>Adapter</strong> — Hace compatibles interfaces incompatibles</li>
+<li><strong>Bridge</strong> — Separa abstracción de implementación</li>
+<li><strong>Composite</strong> — Trata objetos individuales y grupos de forma uniforme</li>
+<li><strong>Decorator</strong> — Agrega responsabilidades dinámicamente sin herencia</li>
+<li><strong>Facade</strong> — Interfaz simplificada para un subsistema complejo</li>
+<li><strong>Flyweight</strong> — Comparte estado para ahorrar memoria</li>
+<li><strong>Proxy</strong> — Intermediario que controla el acceso a otro objeto</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> La clave es distinguir CUÁNDO usar cada uno. Todos "envuelven" o "componen" objetos, pero por razones MUY diferentes. Adapter adapta una interfaz; Decorator agrega comportamiento; Proxy controla acceso; Facade simplifica.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru · Pressman (2010) Cap. 12"},
+
+{id:"adapter",title:"Patrón: Adapter",icon:"🔌",html:`
+<p><strong>Problema:</strong> Tienes una clase existente cuya interfaz NO es compatible con lo que tu código espera. No puedes (o no quieres) modificar esa clase.</p>
+<p><strong>Solución:</strong> Crear una clase intermedia (Adapter) que traduce la interfaz de la clase existente a la interfaz que tu cliente espera.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Tu app espera recibir datos en JSON pero un servicio externo de clima te los da en XML. Creas un <code>AdaptadorClimaXMLaJSON</code> que recibe XML por dentro y expone JSON por fuera. El código cliente nunca se entera de que por detrás hay XML.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Migras de un ORM viejo a uno nuevo. La API es diferente. En vez de reescribir todo el código, creas un Adapter que traduce las llamadas del ORM viejo al nuevo.</div>
+<h3>Adapter de clase vs de objeto</h3>
+<ul>
+<li><strong>De clase:</strong> Usa herencia múltiple (menos común). El Adapter hereda de ambas interfaces.</li>
+<li><strong>De objeto:</strong> Usa composición (más común y flexible). El Adapter tiene una referencia al objeto adaptado.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "incompatible", "interfaz diferente", "sistema legado", "librería de terceros que no puedes cambiar". Si ves eso → Adapter.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"bridge",title:"Patrón: Bridge",icon:"🌉",html:`
+<p><strong>Problema:</strong> Tienes DOS dimensiones de variación independientes. Si usas herencia, explotan las combinaciones (explosión de subclases).</p>
+<p><strong>Solución:</strong> Separar la abstracción de su implementación para que varíen independientemente. Conectarlas con una referencia (el "puente").</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un sistema de notificaciones tiene tipos (Alerta, Recordatorio, Promoción) y canales (Email, SMS, Push). Con herencia: AlertaEmail, AlertaSMS, AlertaPush, RecordatorioEmail... = 3×3 = 9 clases. Con Bridge: 3 tipos + 3 canales = 6 clases. Cada tipo TIENE una referencia al canal.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Figuras geométricas (Círculo, Cuadrado) y motores de renderizado (OpenGL, DirectX). La figura delega el dibujo al motor vía una referencia — no herencia.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "dos dimensiones que varían", "explosión de subclases", "combinar independientemente". Si ves eso → Bridge. NO confundir con Adapter: Bridge se diseña desde cero; Adapter arregla algo que ya existe.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"composite",title:"Patrón: Composite",icon:"🌳",html:`
+<p><strong>Problema:</strong> Tienes una estructura tipo árbol donde los objetos individuales y los grupos deben tratarse de la MISMA forma.</p>
+<p><strong>Solución:</strong> Definir una interfaz común para hojas (elementos simples) y compuestos (contenedores que tienen hijos). Los compuestos delegan operaciones a sus hijos recursivamente.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un sistema de archivos: <code>Archivo</code> (hoja) y <code>Carpeta</code> (compuesto). Ambos implementan <code>getTamaño()</code>. El Archivo retorna su tamaño; la Carpeta suma el tamaño de todos sus hijos (que pueden ser archivos u otras carpetas). El cliente llama <code>getTamaño()</code> sin importarle si es archivo o carpeta.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Un formulario con campos simples (TextInput, Checkbox) y grupos de campos (FieldGroup). Todos implementan <code>validar()</code>. El grupo valida todos sus hijos recursivamente.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "jerarquía parte-todo", "árbol", "tratar uniformemente individuales y grupos", "operación recursiva". Si ves eso → Composite.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"decorator",title:"Patrón: Decorator",icon:"🎀",html:`
+<p><strong>Problema:</strong> Necesitas agregar responsabilidades a un objeto dinámicamente, sin modificar su clase y sin crear explosión de subclases por cada combinación.</p>
+<p><strong>Solución:</strong> Envolver el objeto en otro que implementa la misma interfaz y agrega comportamiento antes/después de delegar al objeto envuelto.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un servicio de mensajería: <code>MensajeBase</code> envía texto plano. Quieres agregar encriptación, compresión y logging — pero no siempre todos, y en diferente orden. En vez de crear MensajeEncriptado, MensajeComprimido, MensajeEncriptadoYComprimido... usas decorators: <code>new LoggingDecorator(new EncriptacionDecorator(new CompresionDecorator(mensajeBase)))</code></div>
+<div class="ex"><strong>Clave:</strong> Los decoradores se apilan como capas de una cebolla. Cada uno agrega algo y delega al siguiente. El orden importa.</div>
+<h3>Decorator vs Herencia</h3>
+<ul>
+<li><strong>Herencia:</strong> estática, definida en compilación. Todas las instancias la tienen.</li>
+<li><strong>Decorator:</strong> dinámico, en tiempo de ejecución. Cada instancia puede tener decoradores diferentes.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "agregar funcionalidad dinámicamente", "envolver", "sin modificar la clase original", "combinaciones opcionales de comportamiento". Si ves eso → Decorator. NO confundir con Proxy (Proxy controla ACCESO; Decorator agrega FUNCIONALIDAD).</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"facade",title:"Patrón: Facade",icon:"🏛️",html:`
+<p><strong>Problema:</strong> Un subsistema tiene muchas clases con interfaces complejas. El código cliente necesita conocer demasiados detalles internos para usarlo.</p>
+<p><strong>Solución:</strong> Crear una clase que ofrece una interfaz simplificada al subsistema. El Facade conoce las clases internas y orquesta las llamadas complejas.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un sistema de e-commerce tiene: <code>ServicioInventario</code>, <code>ServicioPagos</code>, <code>ServicioEnvíos</code>, <code>ServicioNotificaciones</code>, <code>ServicioFacturación</code>. Para procesar una compra se necesitan llamadas coordinadas a todos. Un <code>FachadaCompra</code> expone un solo método <code>procesarCompra(pedido)</code> que internamente orquesta todo.</div>
+<div class="ex"><strong>Importante:</strong> El Facade NO oculta el subsistema — solo lo simplifica. Si alguien quiere acceder directamente a las clases internas, puede hacerlo.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "simplificar", "interfaz unificada", "subsistema complejo", "punto de entrada único". Si ves eso → Facade. Es el más sencillo de entender: una clase que orquesta muchas otras.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"flyweight",title:"Patrón: Flyweight",icon:"🪶",html:`
+<p><strong>Problema:</strong> Necesitas crear una cantidad ENORME de objetos similares y la memoria se agota.</p>
+<p><strong>Solución:</strong> Separar el estado intrínseco (compartido, inmutable) del extrínseco (único por contexto). Los objetos compartidos se reutilizan; el estado extrínseco se pasa como parámetro.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un editor de texto con millones de caracteres. Cada carácter podría ser un objeto con: símbolo, fuente, tamaño, color, posición. El símbolo + fuente + tamaño + color son intrínsecos (compartidos) — solo hay ~200 combinaciones. La posición es extrínseca. En vez de millones de objetos, tienes ~200 flyweights reutilizados.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Un juego con 10,000 árboles en un bosque. Todos los pinos comparten el mismo modelo 3D y textura (intrínseco). Lo único diferente es la posición y rotación (extrínseco).</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "miles/millones de objetos similares", "optimizar memoria", "compartir estado". Si ves eso → Flyweight.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"proxy",title:"Patrón: Proxy",icon:"🛡️",html:`
+<p><strong>Problema:</strong> Necesitas controlar el acceso a un objeto por razones de seguridad, rendimiento, o complejidad.</p>
+<p><strong>Solución:</strong> Crear un sustituto (Proxy) que tiene la misma interfaz que el objeto real. El Proxy intercepta las llamadas y decide si/cómo delegarlas al objeto real.</p>
+<h3>Tipos de Proxy</h3>
+<ul>
+<li><strong>Virtual:</strong> Retrasa la creación de un objeto costoso hasta que realmente se necesite (lazy loading). Ejemplo: cargar una imagen pesada solo cuando el usuario la ve.</li>
+<li><strong>De protección:</strong> Verifica permisos antes de permitir el acceso. Ejemplo: solo admins pueden llamar a <code>borrarUsuario()</code>.</li>
+<li><strong>Remoto:</strong> Representa un objeto que vive en otro servidor. El proxy maneja la comunicación de red.</li>
+<li><strong>De caché:</strong> Almacena resultados de operaciones costosas y los reutiliza.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Proxy CONTROLA ACCESO. Decorator AGREGA FUNCIONALIDAD. Ambos envuelven objetos con la misma interfaz, pero la intención es diferente. Si el escenario dice "verificar permisos", "lazy loading", "caché" → Proxy.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"intro-comp",title:"Patrones de Comportamiento: Visión general",icon:"🔄",html:`
+<p>Los patrones de <strong>comportamiento</strong> se enfocan en cómo los objetos <strong>interactúan y distribuyen responsabilidades</strong> entre sí. Definen protocolos de comunicación flexibles.</p>
+<h3>Los 11 de comportamiento del GoF (los más preguntados en EGEL)</h3>
+<ul>
+<li><strong>Strategy</strong> — Intercambiar algoritmos en tiempo de ejecución</li>
+<li><strong>Observer</strong> — Notificar a múltiples objetos de cambios de estado</li>
+<li><strong>Command</strong> — Encapsular una solicitud como objeto</li>
+<li><strong>Template Method</strong> — Definir esqueleto de algoritmo, subclases rellenan pasos</li>
+<li><strong>State</strong> — Cambiar comportamiento cuando cambia el estado interno</li>
+<li><strong>Chain of Responsibility</strong> — Pasar solicitud por cadena de manejadores</li>
+<li><strong>Iterator</strong> — Recorrer colección sin exponer su estructura interna</li>
+<li><strong>Mediator</strong> — Centralizar comunicación entre objetos</li>
+<li><strong>Memento</strong> — Capturar y restaurar estado previo (undo)</li>
+<li><strong>Visitor</strong> — Agregar operaciones a una jerarquía sin modificarla</li>
+<li><strong>Interpreter</strong> — Definir gramática y su intérprete</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Los más frecuentes en examen: Strategy, Observer, Command, Template Method, State. Enfócate en estos 5.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru · Pressman (2010) Cap. 12"},
+
+{id:"strategy",title:"Patrón: Strategy",icon:"♟️",html:`
+<p><strong>Problema:</strong> Tienes múltiples algoritmos para hacer lo mismo y quieres poder intercambiarlos sin modificar el código que los usa.</p>
+<p><strong>Solución:</strong> Encapsular cada algoritmo en su propia clase, todas implementando la misma interfaz. El contexto recibe la estrategia por inyección.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un sistema de navegación GPS calcula rutas. A veces el usuario quiere la ruta más corta, a veces la más rápida, a veces evitando peajes. Cada algoritmo de ruta es un Strategy: <code>RutaCorta</code>, <code>RutaRapida</code>, <code>RutaSinPeaje</code>. El GPS tiene una referencia a la estrategia activa y puede cambiarla sin tocar su propio código.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Compresión de archivos con diferentes algoritmos (ZIP, RAR, 7z). El compresor recibe el Strategy y delega.</div>
+<h3>Strategy vs OCP</h3>
+<p>Strategy ES una implementación de OCP: para agregar un nuevo algoritmo, creas una nueva clase sin modificar las existentes.</p>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "intercambiar algoritmo", "diferentes formas de hacer X", "seleccionar comportamiento en runtime". Si te dan un if/switch que elige entre algoritmos → la solución es Strategy.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"observer",title:"Patrón: Observer",icon:"👁️",html:`
+<p><strong>Problema:</strong> Un objeto cambia de estado y otros objetos necesitan enterarse automáticamente, sin acoplarse directamente.</p>
+<p><strong>Solución:</strong> El objeto (Subject/Publisher) mantiene una lista de suscriptores (Observers). Cuando cambia, notifica a todos. Los observers se registran y des-registran dinámicamente.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un sistema de subastas online: cuando el precio de un artículo cambia, se debe notificar a todos los postores registrados. La <code>Subasta</code> es el Subject. Los <code>Postores</code> son Observers. Cuando hay una nueva puja, la subasta llama <code>notificar()</code> y cada postor recibe la actualización.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Un sensor de temperatura en una fábrica que notifica a Dashboard, Logger y SistemaDeAlarmas cuando la temperatura cambia.</div>
+<h3>Push vs Pull</h3>
+<ul>
+<li><strong>Push:</strong> El subject envía los datos cambiados a los observers.</li>
+<li><strong>Pull:</strong> El subject solo avisa "cambié" y los observers preguntan qué cambió.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "notificar", "suscribirse", "evento", "cuando X cambia, Y debe enterarse", "publish-subscribe". Si ves eso → Observer.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"command",title:"Patrón: Command",icon:"📦",html:`
+<p><strong>Problema:</strong> Necesitas desacoplar quién solicita una operación de quién la ejecuta. O necesitas operaciones que se puedan deshacer, encolar o registrar.</p>
+<p><strong>Solución:</strong> Encapsular la solicitud como un objeto. Ese objeto Command tiene toda la info para ejecutar la operación: el receptor, el método, los parámetros.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Una app de domótica: el control remoto tiene botones que encienden/apagan luces, ajustan termostato, activan alarma. Cada botón tiene un Command diferente asignado. Puedes reasignar los botones en runtime. Y puedes implementar <code>undo()</code> porque cada Command sabe cómo revertir su acción.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Un sistema de órdenes en restaurante. El mesero crea un Command con el pedido, lo pone en la cola. El chef lo ejecuta cuando puede. Si el cliente cancela, se remueve de la cola.</div>
+<h3>Componentes del Command</h3>
+<ul>
+<li><strong>Command:</strong> Interfaz con <code>execute()</code> y opcionalmente <code>undo()</code></li>
+<li><strong>ConcreteCommand:</strong> Implementa execute() llamando al receptor</li>
+<li><strong>Invoker:</strong> Almacena y ejecuta commands (el botón, la cola)</li>
+<li><strong>Receiver:</strong> El que realmente hace el trabajo (la luz, el termostato)</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "deshacer/undo", "encolar operaciones", "registrar/log de acciones", "macro", "desacoplar invocador de ejecutor". Si ves eso → Command.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"template",title:"Patrón: Template Method",icon:"📋",html:`
+<p><strong>Problema:</strong> Varios algoritmos comparten la misma estructura general pero difieren en algunos pasos específicos.</p>
+<p><strong>Solución:</strong> Definir el esqueleto del algoritmo en un método de la clase base (el template method), y dejar que las subclases sobreescriban los pasos que varían sin cambiar la estructura.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un framework de minería de datos tiene un proceso: abrir archivo → extraer datos → parsear → analizar → generar reporte → cerrar. La estructura es fija, pero extraer y parsear varían según el formato (CSV, JSON, XML). La clase base define el template method <code>procesar()</code> con el orden fijo, y las subclases implementan <code>extraer()</code> y <code>parsear()</code>.</div>
+<div class="ex"><strong>Clave:</strong> Usa HERENCIA. La clase padre controla el flujo; las hijas solo rellenan los huecos.</div>
+<h3>Template Method vs Strategy</h3>
+<ul>
+<li><strong>Template Method:</strong> Herencia. La clase padre define el esqueleto. Varía PARTE del algoritmo.</li>
+<li><strong>Strategy:</strong> Composición. El algoritmo COMPLETO se intercambia. No hay esqueleto fijo.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "mismo proceso pero diferentes pasos", "esqueleto de algoritmo", "subclases que sobrescriben pasos". Si ves eso → Template Method. Si el algoritmo COMPLETO cambia → Strategy.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"state",title:"Patrón: State",icon:"🚦",html:`
+<p><strong>Problema:</strong> Un objeto cambia su comportamiento según su estado interno, y tienes if/switch enormes verificando el estado actual en cada método.</p>
+<p><strong>Solución:</strong> Encapsular cada estado como una clase separada que implementa una interfaz común. El contexto delega su comportamiento al objeto estado actual. Al cambiar de estado, cambia la referencia.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Una máquina expendedora tiene estados: <code>SinMoneda</code>, <code>ConMoneda</code>, <code>Despachando</code>, <code>SinProducto</code>. Cada estado responde diferente a las mismas acciones (insertarMoneda, seleccionar, despachar). En vez de un switch gigante en cada método, cada clase de estado implementa su respuesta.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Un reproductor de música con estados: Playing, Paused, Stopped. El botón "play" hace cosas diferentes en cada estado.</div>
+<h3>State vs Strategy</h3>
+<ul>
+<li><strong>Strategy:</strong> El cliente elige el algoritmo explícitamente. Los strategies no se conocen entre sí.</li>
+<li><strong>State:</strong> Las transiciones ocurren internamente. Un estado sabe a cuál estado puede transicionar.</li>
+</ul>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "máquina de estados", "el objeto se comporta diferente según su estado", "transiciones entre estados". Si ves eso → State. Es como Strategy pero las transiciones son automáticas e internas.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"chain",title:"Patrón: Chain of Responsibility",icon:"⛓️",html:`
+<p><strong>Problema:</strong> Una solicitud puede ser manejada por diferentes objetos, y no sabes cuál la manejará de antemano. No quieres acoplar el emisor con un receptor específico.</p>
+<p><strong>Solución:</strong> Crear una cadena de objetos manejadores. Cada uno decide si procesa la solicitud o la pasa al siguiente en la cadena.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un sistema de soporte técnico: el ticket llega primero al bot automático. Si no puede resolverlo, lo pasa a soporte nivel 1. Si nivel 1 no puede, lo escala a nivel 2. Si nivel 2 no puede, lo escala al ingeniero senior. Cada nivel es un eslabón de la cadena.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Middleware en un servidor web: autenticación → autorización → validación → rate limiting → handler final. Cada middleware puede cortar la cadena o pasarla al siguiente.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "cadena", "escalar", "pasar al siguiente", "middleware", "pipeline de validación". Si ves eso → Chain of Responsibility.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"mediator",title:"Patrón: Mediator",icon:"🗼",html:`
+<p><strong>Problema:</strong> Muchos objetos se comunican entre sí directamente, creando una red de dependencias caótica (todos conocen a todos).</p>
+<p><strong>Solución:</strong> Introducir un objeto central (Mediator) que coordina la comunicación. Los objetos ya no se hablan entre sí — solo hablan con el Mediator.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Una torre de control en un aeropuerto: los aviones no se comunican entre sí directamente (sería caos). Todos se comunican con la torre, y la torre coordina quién aterriza, quién despega, quién espera.</div>
+<div class="ex"><strong>Otro ejemplo:</strong> Un formulario complejo donde cambiar el campo "país" debe actualizar el campo "estado/provincia", el formato del teléfono y la moneda. En vez de que cada campo conozca a los otros, un Mediator coordina las actualizaciones.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Palabra clave: "comunicación centralizada", "muchos objetos interactúan", "reducir dependencias entre pares", "coordinador central". Si ves eso → Mediator. NO confundir con Facade: Facade simplifica acceso a un subsistema; Mediator coordina comunicación ENTRE objetos del mismo nivel.</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"memento",title:"Patrón: Memento + Iterator + Visitor",icon:"💾",html:`
+<h3>Memento</h3>
+<p><strong>Problema:</strong> Necesitas guardar y restaurar el estado previo de un objeto (undo) sin violar su encapsulamiento.</p>
+<p><strong>Solución:</strong> El objeto (Originator) crea un snapshot de su estado (Memento). Un Caretaker almacena los mementos. Para hacer undo, se restaura desde el memento.</p>
+<div class="ex"><strong>Cuándo usarlo:</strong> Un editor de imágenes con historial de cambios. Cada vez que aplicas un filtro, se guarda un Memento. Ctrl+Z restaura el estado anterior. El Memento es opaco — el Caretaker no puede ver ni modificar el estado interno.</div>
+<h3>Iterator</h3>
+<p><strong>Problema:</strong> Recorrer una colección sin exponer su estructura interna (array, árbol, grafo, hash).</p>
+<p><strong>Solución:</strong> Extraer la lógica de recorrido en un objeto Iterator con métodos <code>hasNext()</code> y <code>next()</code>.</p>
+<div class="ex"><strong>Ejemplo:</strong> Una red social recorre amigos. Puede usar BFS, DFS, o filtrar. Cada recorrido es un Iterator diferente sobre la misma estructura.</div>
+<h3>Visitor</h3>
+<p><strong>Problema:</strong> Agregar nuevas operaciones a una jerarquía de clases sin modificar esas clases.</p>
+<p><strong>Solución:</strong> Cada clase acepta un Visitor. El Visitor tiene un método por cada tipo de clase.</p>
+<div class="ex"><strong>Ejemplo:</strong> Exportar un documento con Párrafo, Imagen, Tabla a diferentes formatos (HTML, PDF, Markdown). Cada formato es un Visitor.</div>
+<div class="tip"><strong>⚡ EGEL:</strong> Memento = "undo/snapshot sin romper encapsulamiento". Iterator = "recorrer sin exponer internos". Visitor = "agregar operaciones a jerarquía sin modificarla".</div>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru"},
+
+{id:"resumen",title:"Resumen: Cuándo usar cada patrón",icon:"📝",html:`
+<h3>Estructurales — CÓMO se componen</h3>
+<ul>
+<li><strong>Adapter:</strong> "interfaz incompatible" → traducir</li>
+<li><strong>Bridge:</strong> "dos dimensiones de variación" → separar abstracción de implementación</li>
+<li><strong>Composite:</strong> "árbol parte-todo" → tratar uniforme hojas y compuestos</li>
+<li><strong>Decorator:</strong> "agregar funcionalidad dinámica" → envolver sin herencia</li>
+<li><strong>Facade:</strong> "subsistema complejo" → interfaz simplificada</li>
+<li><strong>Flyweight:</strong> "millones de objetos similares" → compartir estado</li>
+<li><strong>Proxy:</strong> "controlar acceso" → intermediario (lazy, seguridad, caché, remoto)</li>
+</ul>
+<h3>Comportamiento — CÓMO interactúan</h3>
+<ul>
+<li><strong>Strategy:</strong> "intercambiar algoritmo completo en runtime"</li>
+<li><strong>Observer:</strong> "notificar cambios a múltiples interesados"</li>
+<li><strong>Command:</strong> "encapsular operación como objeto / undo / cola"</li>
+<li><strong>Template Method:</strong> "esqueleto fijo, pasos variables (herencia)"</li>
+<li><strong>State:</strong> "comportamiento cambia según estado interno"</li>
+<li><strong>Chain of Responsibility:</strong> "pasar solicitud por cadena de handlers"</li>
+<li><strong>Mediator:</strong> "comunicación centralizada entre objetos"</li>
+<li><strong>Memento:</strong> "guardar/restaurar estado (undo)"</li>
+<li><strong>Iterator:</strong> "recorrer colección sin exponer estructura"</li>
+<li><strong>Visitor:</strong> "agregar operaciones sin modificar jerarquía"</li>
+</ul>
+<h3>Confusiones clásicas</h3>
+<ul>
+<li><strong>Adapter vs Bridge:</strong> Adapter arregla algo existente; Bridge se diseña desde cero con dos ejes.</li>
+<li><strong>Decorator vs Proxy:</strong> Decorator agrega funcionalidad; Proxy controla acceso.</li>
+<li><strong>Strategy vs State:</strong> Strategy el cliente elige; State transiciona solo internamente.</li>
+<li><strong>Strategy vs Template Method:</strong> Strategy cambia TODO el algoritmo (composición); Template cambia PASOS (herencia).</li>
+<li><strong>Facade vs Mediator:</strong> Facade simplifica acceso unidireccional; Mediator coordina comunicación bidireccional.</li>
+</ul>
+`,ref:"Gamma et al. (1994) · Refactoring.Guru · Pressman (2010) Cap. 12"}
+];
+
+const Q=[
+{n:1,q:"Un sistema de reportes genera informes en PDF, Excel y HTML. El proceso siempre es: conectar a BD → consultar datos → formatear → exportar → enviar email. Lo único que cambia entre formatos es formatear y exportar. ¿Patrón?",o:["Strategy.","Observer.","Template Method.","Command."],c:2,x:"Hay un esqueleto fijo de algoritmo (conectar → consultar → formatear → exportar → enviar) donde solo algunos pasos varían según el formato. La clase base define el flujo; las subclases sobrescriben formatear() y exportar().",ref:"Gamma et al. (1994)",trap:"A (Strategy) sería si el algoritmo COMPLETO fuera diferente. Aquí la estructura es fija y solo varían pasos concretos = Template Method."},
+
+{n:2,q:"Una app de trading tiene un motor de precios que, cada vez que el precio de una acción cambia, debe actualizar automáticamente: la gráfica del dashboard, el módulo de alertas, el log de auditoría y el cálculo de portafolio. ¿Patrón?",o:["Mediator.","Command.","Observer.","Chain of Responsibility."],c:2,x:"Un sujeto (precio de acción) cambia y múltiples objetos interesados deben enterarse. Observer: el motor es el Subject; dashboard, alertas, log y portafolio son Observers suscritos.",ref:"Gamma et al. (1994)",trap:"A (Mediator) coordina comunicación entre pares. Aquí hay un emisor central y múltiples receptores pasivos = Observer."},
+
+{n:3,q:"Tu app usa internamente la interfaz ProcesadorPago con método cobrar(monto). Integras MercadoPago que tiene realizarCobro(cantidad, moneda). No puedes modificar MercadoPago. ¿Patrón?",o:["Proxy.","Decorator.","Adapter.","Bridge."],c:2,x:"Tienes dos interfaces incompatibles: tu ProcesadorPago.cobrar() vs MercadoPago.realizarCobro(). No puedes modificar MercadoPago. Adapter: creas MercadoPagoAdapter que implementa ProcesadorPago y traduce la llamada.",ref:"Gamma et al. (1994)",trap:"D (Bridge) se diseña desde cero con dos dimensiones. Aquí ya existe una clase que necesitas adaptar = Adapter."},
+
+{n:4,q:"Un videojuego RPG tiene un personaje con estados: Vivo, Envenenado, Paralizado, Muerto. Cuando está Envenenado, atacar reduce también la vida propia. Cuando está Paralizado, atacar no hace nada. Cada método del personaje se comporta diferente según el estado. ¿Patrón?",o:["Strategy.","State.","Command.","Observer."],c:1,x:"El comportamiento del personaje cambia según su estado interno, y las transiciones son automáticas (Vivo→Envenenado cuando le aplican veneno). Cada estado es una clase con su propia lógica para atacar(), moverse(), etc.",ref:"Gamma et al. (1994)",trap:"A (Strategy) sería si el JUGADOR eligiera explícitamente el comportamiento. Aquí el estado cambia internamente y el personaje no 'elige' estar envenenado = State."},
+
+{n:5,q:"Un editor de código colaborativo permite a los usuarios deshacer sus últimos 50 cambios. Cada cambio guarda el estado completo del documento. Necesitas guardar estos snapshots sin que otros componentes puedan manipular el estado guardado. ¿Patrón?",o:["Command.","Prototype.","Memento.","Observer."],c:2,x:"Guardar snapshots opacos del estado para restaurar después, sin violar encapsulamiento = Memento. El editor (Originator) crea Mementos; el historial (Caretaker) los almacena sin poder modificarlos.",ref:"Gamma et al. (1994)",trap:"A (Command) también permite undo, pero guardando la operación inversa, no el estado completo. Aquí se guardan snapshots completos y opacos = Memento."},
+
+{n:6,q:"Una empresa tiene tipos de empleados (Gerente, Desarrollador, Diseñador) y tipos de evaluación (Trimestral, Anual, 360). Con herencia serían 9 clases (GerenteTrimestral, GerenteAnual...). Quieren evitar la explosión de subclases. ¿Patrón?",o:["Adapter.","Composite.","Decorator.","Bridge."],c:3,x:"Dos dimensiones de variación independientes (tipo de empleado × tipo de evaluación). Bridge: la abstracción Empleado tiene referencia a la implementación Evaluación. 3 + 3 = 6 clases en vez de 9.",ref:"Gamma et al. (1994)",trap:"C (Decorator) agrega funcionalidad dinámicamente, no resuelve dos ejes de variación. Bridge separa las dos dimensiones para que varíen independientemente."},
+
+{n:7,q:"Un pipeline de procesamiento de imágenes permite aplicar filtros opcionales: escala de grises, blur, contraste, marca de agua. El usuario puede elegir cualquier combinación y orden. Cada filtro toma una imagen y devuelve una imagen procesada. ¿Patrón?",o:["Chain of Responsibility.","Strategy.","Decorator.","Composite."],c:2,x:"Agregar funcionalidades opcionales que se apilan dinámicamente sobre un objeto base, sin modificar la clase original. Cada filtro es un Decorator que envuelve al anterior: new Blur(new Contraste(new Gris(imagenBase))).",ref:"Gamma et al. (1994)",trap:"A (Chain of Responsibility) la solicitud busca UN manejador que la procese; aquí TODOS los filtros se aplican en secuencia, apilándose = Decorator."},
+
+{n:8,q:"Un chatbot de atención recibe mensajes. Primero un filtro de spam lo revisa. Si no es spam, pasa al detector de idioma. Luego al clasificador de intención. Si ninguno lo resuelve, llega a un agente humano. Cada eslabón puede manejar el mensaje o pasarlo. ¿Patrón?",o:["Decorator.","Observer.","Strategy.","Chain of Responsibility."],c:3,x:"Una solicitud pasa por una cadena de handlers. Cada uno decide si la procesa o la pasa al siguiente. Si ninguno la maneja, llega al final = Chain of Responsibility.",ref:"Gamma et al. (1994)",trap:"A (Decorator) SIEMPRE delega al siguiente y AGREGA funcionalidad. Aquí cada eslabón puede CORTAR la cadena y manejar solo él = Chain of Responsibility."},
+
+{n:9,q:"Un sistema de menús gráficos tiene elementos individuales (Botón, Slider, Label) y contenedores (Panel, GroupBox) que pueden contener otros elementos o contenedores. Todos deben responder a render() y resize() de la misma forma. ¿Patrón?",o:["Decorator.","Flyweight.","Composite.","Facade."],c:2,x:"Estructura parte-todo tipo árbol. Los elementos individuales (hojas) y los contenedores (compuestos) implementan la misma interfaz. Los contenedores delegan recursivamente a sus hijos.",ref:"Gamma et al. (1994)",trap:"A (Decorator) envuelve UN objeto para agregar funcionalidad. Composite permite que UN contenedor tenga MÚLTIPLES hijos y los trate uniformemente = árbol recursivo."},
+
+{n:10,q:"Un microservicio hace llamadas a una API externa costosa (3 segundos por llamada). Las respuestas no cambian frecuentemente. Quieres que un intermediario con la misma interfaz almacene los resultados y devuelva la respuesta cacheada si está disponible. ¿Patrón?",o:["Adapter.","Decorator.","Facade.","Proxy."],c:3,x:"Un intermediario con la misma interfaz que el objeto real, cuyo propósito es CONTROLAR EL ACCESO (en este caso, caché). Proxy de caché: intercepta la llamada, revisa si tiene resultado guardado, y si sí lo devuelve sin llamar al real.",ref:"Gamma et al. (1994)",trap:"B (Decorator) podría agregar caché también, pero la intención aquí es CONTROLAR si se accede al servicio real o no. Proxy controla acceso; Decorator agrega funcionalidad."},
+
+{n:11,q:"Una plataforma de delivery tiene: ServicioRestaurantes, ServicioRiders, ServicioPagos, ServicioRutas, ServicioNotificaciones. Para procesar un pedido se necesita orquestar llamadas a todos. El código de la app móvil no debería conocer a cada servicio. ¿Patrón?",o:["Mediator.","Proxy.","Facade.","Adapter."],c:2,x:"Un subsistema complejo con múltiples clases internas. El cliente necesita una interfaz simplificada. Facade: FachadaPedido.procesarPedido() orquesta internamente las llamadas a todos los servicios.",ref:"Gamma et al. (1994)",trap:"A (Mediator) coordina comunicación ENTRE los servicios mismos. Facade simplifica el acceso DESDE el exterior al subsistema. Aquí el cliente externo (app) necesita un punto de entrada simple = Facade."},
+
+{n:12,q:"En un sistema de formularios UI, hay 10 campos que dependen unos de otros: cambiar país actualiza estados, cambiar estado actualiza ciudades, cambiar tipo de documento cambia la validación, etc. Actualmente cada campo referencia a los otros directamente — es inmantenible. ¿Patrón?",o:["Observer.","Facade.","Mediator.","Chain of Responsibility."],c:2,x:"Muchos objetos del mismo nivel se comunican entre sí creando una red de dependencias. Mediator: un FormMediator centraliza la lógica de coordinación. Cada campo solo habla con el mediator.",ref:"Gamma et al. (1994)",trap:"A (Observer) es 1-a-muchos: un subject notifica a observers. Aquí la comunicación es muchos-a-muchos y requiere COORDINACIÓN centralizada, no solo notificación = Mediator."},
+
+{n:13,q:"Un juego de simulación espacial tiene 50,000 asteroides visibles. Hay 12 variantes de modelo 3D y textura, pero cada asteroide tiene posición, rotación y velocidad únicas. La memoria se agota. ¿Patrón?",o:["Prototype.","Singleton.","Flyweight.","Composite."],c:2,x:"Miles de objetos similares que comparten estado intrínseco (modelo 3D, textura = 12 variantes) y tienen estado extrínseco diferente (posición, rotación, velocidad). Flyweight: reutilizas los 12 objetos compartidos; la posición se pasa como parámetro externo.",ref:"Gamma et al. (1994)",trap:"A (Prototype) CLONA objetos, creando copias independientes — eso NO ahorra memoria. Flyweight COMPARTE los mismos objetos = ahorro masivo."},
+
+{n:14,q:"Un sistema de workflows empresarial permite a los usuarios definir macros: secuencias de acciones (enviar email, crear tarea, actualizar CRM, generar PDF) que se ejecutan, se deshacen como bloque, y se guardan para reutilizar. ¿Patrón?",o:["Strategy.","Template Method.","Observer.","Command."],c:3,x:"Cada acción se encapsula como objeto (Command) con execute() y undo(). Las macros son listas de Commands. Se pueden ejecutar en secuencia, deshacer en orden inverso, serializar para reutilizar. El Invoker gestiona la cola.",ref:"Gamma et al. (1994)",trap:"B (Template Method) define un esqueleto fijo de pasos. Aquí las macros son secuencias DINÁMICAS que el usuario arma, no un esqueleto fijo = Command."},
+
+{n:15,q:"Un e-commerce necesita calcular el costo de envío. Según la zona geográfica usa DHL, según peso usa FedEx, según precio total usa envío gratuito. El módulo de checkout debe poder cambiar el método de cálculo sin modificarse. Actualmente tiene un switch con 8 casos. ¿Patrón?",o:["State.","Template Method.","Strategy.","Factory Method."],c:2,x:"Múltiples algoritmos intercambiables para la misma operación (calcular envío). El checkout recibe la estrategia adecuada por inyección. Agregar un nuevo método = crear nueva clase sin tocar checkout. Reemplaza el switch.",ref:"Gamma et al. (1994)",trap:"A (State) sería si el comportamiento cambiara por transiciones internas de estado. Aquí el sistema SELECCIONA externamente qué algoritmo usar según condiciones = Strategy."}
+];
+
+const L=["A","B","C","D"];
+let S={view:"menu",pool:[],cur:0,ans:{},ti:0};
+function sh(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function startQuiz(){S.pool=sh([...Q]);S.cur=0;S.ans={};S.view="quiz";render();window.scrollTo(0,0);}
+function pick(qi,oi){if(S.ans[qi]!==undefined)return;S.ans[qi]=oi;render();setTimeout(()=>{const e=document.getElementById('fb-'+qi);if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'});},100);}
+function goTo(i){S.cur=i;render();window.scrollTo(0,0);}
+function finish(){S.view="results";render();window.scrollTo(0,0);}
+function goHome(){S.view="menu";render();window.scrollTo(0,0);}
+function showTheory(i){S.ti=i||0;S.view="theory";render();window.scrollTo(0,0);}
+
+function render(){
+  const a=document.getElementById('app');
+  if(S.view==="menu")return renderMenu(a);
+  if(S.view==="theory")return renderTheory(a);
+  if(S.view==="results")return renderResults(a);
+  if(S.view==="review")return renderReview(a);
+  renderQuiz(a);
+}
+function renderMenu(el){
+  el.innerHTML=`<div class="hdr"><div class="tag">SESIÓN 10 · LUNES 31 MARZO · SUBÁREA 2.2</div>
+  <h1>Patrones GoF Estructurales y de Comportamiento</h1>
+  <p>Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy · Strategy, Observer, Command, Template Method, State, Chain of Resp., Mediator, Memento</p></div>
+  <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text2);margin-bottom:12px">CONTENIDO</div>
+  <div class="modes">
+    <button class="mode-btn" onclick="showTheory(0)"><h3 style="color:var(--teal)">📖 Teoría</h3><p>${theory.length} fichas · Gamma et al., Refactoring.Guru, Pressman</p></button>
+    <button class="mode-btn" onclick="startQuiz()" style="border-color:rgba(239,68,68,.25)"><h3 style="color:#ef4444">🧪 Quiz — 15 preguntas</h3><p>Escenarios difíciles con retroalimentación y análisis de trampa</p></button>
+  </div>`;
+}
+function renderTheory(el){
+  const t=theory[S.ti];
+  el.innerHTML=`<div class="hdr" style="padding:16px 22px"><div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div class="tag">TEORÍA 2.2</div></div>
+    <button class="btn btn-ghost" onclick="goHome()" style="font-size:11px;padding:6px 12px">✕</button></div></div>
+  <div class="tabs">${theory.map((th,i)=>`<button class="tab ${i===S.ti?'active':''}" onclick="S.ti=${i};render();window.scrollTo(0,0)">${th.icon} ${th.title.length>14?th.title.substring(0,14)+'…':th.title}</button>`).join('')}</div>
+  <div class="section"><h2>${t.icon} ${t.title}</h2>${t.html}<div class="ref">📖 ${t.ref}</div></div>
+  <div class="nav">
+    ${S.ti>0?`<button class="btn btn-ghost" onclick="S.ti--;render();window.scrollTo(0,0)">← Anterior</button>`:''}
+    ${S.ti<theory.length-1?`<button class="btn btn-primary" onclick="S.ti++;render();window.scrollTo(0,0)">Siguiente →</button>`:''}
+    <button class="btn btn-ghost" onclick="startQuiz()" style="margin-left:auto">🧪 Quiz</button>
+  </div>`;
+}
+function renderQuiz(el){
+  const q=S.pool[S.cur],qi=S.cur,ad=S.ans[qi]!==undefined,ok=ad&&S.ans[qi]===q.c,t=S.pool.length,d=Object.keys(S.ans).length,p=Math.round((d/t)*100);
+  el.innerHTML=`<div class="hdr" style="padding:16px 22px"><div style="display:flex;justify-content:space-between;align-items:center">
+    <div><div class="tag">QUIZ 2.2</div></div>
+    <button class="btn btn-ghost" onclick="goHome()" style="font-size:11px;padding:6px 12px">✕</button></div></div>
+  <div class="pbar"><div class="label">${d}/${t}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="label">${p}%</div></div>
+  <div class="qcard"><div class="qnum">P${qi+1}/${t}</div><div class="qtxt">${q.q}</div>
+  <div class="opts">${q.o.map((o,i)=>{let c='opt';if(ad){c+=' locked';if(i===q.c)c+=' correct';else if(i===S.ans[qi]&&i!==q.c)c+=' wrong';else c+=' dimmed';}return`<button class="${c}" onclick="pick(${qi},${i})"><span class="letter">${L[i]}</span><span>${o}</span></button>`;}).join('')}</div>
+  ${ad?`<div class="fb ${ok?'ok':'no'}" id="fb-${qi}"><div class="fb-tag">${ok?'✓ CORRECTO':'✗ INCORRECTO — '+L[q.c]}</div><div class="fb-text">${q.x}</div><div class="fb-ref">📖 ${q.ref}</div>${q.trap?`<div class="fb-trap"><div class="trap-tag">⚠️ TRAMPA</div><p>${q.trap}</p></div>`:''}</div>`:''}</div>
+  <div class="nav">${qi>0?`<button class="btn btn-ghost" onclick="goTo(${qi-1})">←</button>`:''}${ad&&qi<t-1?`<button class="btn btn-primary" onclick="goTo(${qi+1})">Siguiente →</button>`:''}${ad&&qi===t-1?`<button class="btn btn-primary" onclick="finish()">Resultados</button>`:''}${d===t&&qi<t-1?`<button class="btn btn-primary" onclick="finish()" style="margin-left:auto">Resultados</button>`:''}</div>
+  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:16px">${S.pool.map((_,i)=>{const a=S.ans[i],ic=a!==undefined&&a===S.pool[i].c,iw=a!==undefined&&a!==S.pool[i].c;let bg=i===qi?'var(--teal)':ic?'var(--green)':iw?'var(--red)':'var(--card2)',bd=i===qi?'var(--teal)':ic?'var(--green2)':iw?'var(--red2)':'var(--border)';return`<button onclick="goTo(${i})" style="width:28px;height:28px;border-radius:6px;background:${bg};border:1px solid ${bd};color:${i===qi||a!==undefined?'#fff':'var(--text2)'};font-size:11px;font-family:'DM Mono',monospace;cursor:pointer;display:flex;align-items:center;justify-content:center">${i+1}</button>`;}).join('')}</div>`;
+}
+function renderResults(el){
+  const t=S.pool.length,c=Object.entries(S.ans).filter(([k,v])=>v===S.pool[+k].c).length,p=Math.round((c/t)*100),cls=p>=80?'score-ok':p>=60?'score-mid':'score-bad';
+  const wrong=S.pool.filter((_,i)=>S.ans[i]!==undefined&&S.ans[i]!==S.pool[i].c);
+  el.innerHTML=`<div class="results"><h2>Resultados — Sesión 10</h2><div class="score-big ${cls}">${c}/${t}</div><div style="font-size:14px;color:var(--text2);margin-bottom:20px">${p}%</div>
+  ${wrong.length>0?`<div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text2);margin:16px 0 10px">FALLASTE</div>${wrong.map(q=>`<div class="review-item"><div style="color:var(--white);font-weight:500">P${q.n}. ${q.q.substring(0,80)}...</div><div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--green);margin-top:4px">→ ${L[q.c]}: ${q.o[q.c]}</div></div>`).join('')}`:'<div style="color:var(--green);font-size:15px;margin:20px 0">🎉 Perfecto</div>'}
+  <div class="nav" style="margin-top:20px"><button class="btn btn-ghost" onclick="S.view='review';render();window.scrollTo(0,0)">📋 Revisar</button><button class="btn btn-ghost" onclick="showTheory(0)">📖 Teoría</button><button class="btn btn-primary" onclick="goHome()">🏠</button></div></div>`;
+}
+function renderReview(el){
+  el.innerHTML=`<div class="hdr" style="padding:16px 22px"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="tag">REVISIÓN</div></div><button class="btn btn-ghost" onclick="finish()" style="font-size:11px;padding:6px 12px">←</button></div></div>
+  ${S.pool.map((q,i)=>{const a=S.ans[i],ok=a!==undefined&&a===q.c;return`<div class="qcard"><div class="qnum" style="display:flex;justify-content:space-between"><span>P${q.n}</span><span style="color:${ok?'var(--green)':'var(--red)'};font-weight:600">${ok?'✓':'✗'}</span></div><div class="qtxt" style="font-size:13px">${q.q}</div><div style="margin-top:8px;font-size:12px">${!ok?`<div style="color:var(--red)">Tuya: ${L[a]} — ${q.o[a]}</div>`:''}
+  <div style="color:var(--green)">→ ${L[q.c]}: ${q.o[q.c]}</div></div><div style="margin-top:6px;font-size:11px;color:var(--text2);line-height:1.6">${q.x}</div></div>`;}).join('')}
+  <div class="nav" style="margin-top:14px"><button class="btn btn-primary" onclick="goHome()">🏠</button></div>`;
+}
+render();
+</script>
+</body>
+</html>
